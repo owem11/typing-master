@@ -40,7 +40,7 @@ const Stats = ({
             </div>
 
             <div className="restart-btn-wrapper">
-                <button className="restart-btn" onClick={resetTest}>
+                <button type="button" className="restart-btn" onClick={resetTest}>
                     Restart
                 </button>
             </div>

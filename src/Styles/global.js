@@ -130,31 +130,6 @@ export const GlobalStyles = createGlobalStyle`
     50% { border-color: transparent; }
   }
 
-  /* Result View */
-  .result-view {
-    text-align: center;
-    padding: 3rem;
-    background: rgba(0, 0, 0, 0.15);
-    border-radius: 12px;
-  }
-
-  .result-view h1 {
-    color: var(--main-color);
-    margin-bottom: 1rem;
-  }
-
-  .result-view button {
-    margin-top: 1.5rem;
-    padding: 10px 24px;
-    font-size: 1rem;
-    background: var(--main-color);
-    color: var(--bg-color);
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-  }
-
   /* 3-Column Footer Layout */
   .footer {
     display: flex;
@@ -162,7 +137,6 @@ export const GlobalStyles = createGlobalStyle`
     align-items: center;
     width: 100%;
     font-weight: bold;
-    text_decoration: none;
     padding-top: 2rem;
     color: var(--sub-color);
     font-size: 1rem;
@@ -171,13 +145,11 @@ export const GlobalStyles = createGlobalStyle`
   .footer-left {
     flex: 1;
     text-align: left;
-    text_decoration: none;
   }
 
   .footer-center {
     flex: 1;
     text-align: center;
-    text_decoration: none;
   }
 
   .footer-right {

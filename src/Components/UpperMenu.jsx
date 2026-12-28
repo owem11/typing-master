@@ -1,28 +1,33 @@
 import React from "react";
 import { useTestMode } from "../Context/TestModeContext";
 
-const UpperMenu = ({countDown}) => {
+const TIME_MODES = [15, 30, 60, 120];
 
-const {setTestTime} = useTestMode();
+const UpperMenu = ({ countDown }) => {
+    const { setTestTime } = useTestMode();
 
-const updateTime = (e) => {
-    setTestTime(Number(e.target.id));
-}
-
+    const updateTime = (mode) => {
+        if (mode > 0) {
+            setTestTime(mode);
+        }
+    };
 
     return (
         <div className="upper-menu">
-        <div className="countdown">
-            {countDown}
-            </div>
+            <div className="countdown">{countDown}</div>
             <div className="modes">
-                <div className="time-mode" id={15} onClick={updateTime}>15</div>
-                <div className="time-mode" id={30} onClick={updateTime}>30</div>
-                <div className="time-mode" id={60} onClick={updateTime}>60</div>
-                <div className="time-mode" id={120} onClick={updateTime}>120</div>
+                {TIME_MODES.map((mode) => (
+                    <div
+                        key={mode}
+                        className="time-mode"
+                        onClick={() => updateTime(mode)}
+                    >
+                        {mode}
+                    </div>
+                ))}
             </div>
         </div>
-    )
-}
+    );
+};
 
 export default UpperMenu;
