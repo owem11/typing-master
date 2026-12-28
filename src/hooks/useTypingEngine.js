@@ -95,7 +95,13 @@ const deriveStats = (wordsArray, typingState) => {
   };
 };
 
-export const useTypingEngine = (testTime) => {
+export const useTypingEngine = (testTime, options = {}) => {
+  const { onKeySound } = options;
+  const onKeySoundRef = useRef(onKeySound);
+  useEffect(() => {
+    onKeySoundRef.current = onKeySound;
+  }, [onKeySound]);
+
   const inputRef = useRef(null);
   const startTimeRef = useRef(null);
   const lastRecordedSecondRef = useRef(0);
@@ -327,6 +333,7 @@ export const useTypingEngine = (testTime) => {
     };
     typingStateRef.current = nextState;
     keystrokesRef.current.rawTyped += 1;
+    onKeySoundRef.current?.('space');
     setTypingState(nextState);
   }, []);
 
@@ -345,6 +352,7 @@ export const useTypingEngine = (testTime) => {
       typedWords: nextTypedWords,
     };
     typingStateRef.current = nextState;
+    onKeySoundRef.current?.('backspace');
     setTypingState(nextState);
   }, []);
 
@@ -369,8 +377,10 @@ export const useTypingEngine = (testTime) => {
       keystrokesRef.current.rawTyped += 1;
       if (isCorrect) {
         keystrokesRef.current.correct += 1;
+        onKeySoundRef.current?.('key');
       } else {
         keystrokesRef.current.errors += 1;
+        onKeySoundRef.current?.('error');
       }
 
       const nextTypedWords = prev.typedWords.slice();
@@ -514,7 +524,9 @@ export const useTypingEngine = (testTime) => {
   const currentTypedWord = typingState.typedWords[typingState.wordIndex] || '';
   const isCaretAfterWord = currentTypedWord.length >= currentWord.length;
 
+  const elapsedForLive = testStarted ? Math.max(1, testTime - countDown) : 0;
   const wpm = calculateWpm(stats.netChars, testTime);
+  const liveWpm = testStarted && !testEnded ? calculateWpm(stats.netChars, elapsedForLive) : 0;
   const rawWpm = calculateWpm(stats.rawChars, testTime);
   const accuracy =
     keystrokeCounts.total > 0
@@ -535,6 +547,7 @@ export const useTypingEngine = (testTime) => {
     isCaretAfterWord,
     graphData,
     wpm,
+    liveWpm,
     rawWpm,
     accuracy,
     consistency,

@@ -1,50 +1,50 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { themeOptions, generateRandomTheme } from '../utils/themeOptions';
 
-export const themeOptions = [
-  { label: 'default', value: { bg: '#000', main: '#8c00ff', sub: '#646669', text: '#d1d0c5', error: '#ca4754' } },
-  { label: 'white', value: { bg: '#ffffff', main: '#2b2b2b', sub: '#888888', text: '#111111', error: '#d9534f' } },
-  { label: 'terminal', value: { bg: '#0d1117', main: '#00ff66', sub: '#006622', text: '#00ff41', error: '#ff3333' } },
-];
+export { themeOptions };
 
 const THEME_STORAGE_KEY = 'typing-master-theme';
-const THEME_NAME_STORAGE_KEY = 'typing-master-theme-name';
-
-const getRandomColor = () => '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+const THEME_NAME_STORAGE_KEY = 'typing-master-theme-id';
 
 const isValidThemeObject = (obj) =>
   Boolean(
     obj &&
-    typeof obj === 'object' &&
-    typeof obj.bg === 'string' &&
-    typeof obj.main === 'string' &&
-    typeof obj.sub === 'string' &&
-    typeof obj.text === 'string' &&
-    typeof obj.error === 'string'
+      typeof obj === 'object' &&
+      typeof obj.bg === 'string' &&
+      typeof obj.main === 'string' &&
+      typeof obj.sub === 'string' &&
+      typeof obj.text === 'string' &&
+      typeof obj.error === 'string' &&
+      typeof obj.surface === 'string'
   );
 
 const readStoredTheme = () => {
   try {
-    const storedName = window.localStorage.getItem(THEME_NAME_STORAGE_KEY);
-    if (storedName === 'random') {
+    const storedId = window.localStorage.getItem(THEME_NAME_STORAGE_KEY);
+    if (storedId === 'random') {
       const parsed = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) || 'null');
       if (isValidThemeObject(parsed)) {
-        return { themeName: 'random', theme: parsed };
+        return { themeId: 'random', themeName: 'Random', theme: parsed };
       }
-    } else if (storedName) {
-      const match = themeOptions.find((opt) => opt.label === storedName);
+    } else if (storedId) {
+      const match = themeOptions.find((opt) => opt.id === storedId || opt.label === storedId);
       if (match) {
-        return { themeName: match.label, theme: match.value };
+        return { themeId: match.id, themeName: match.label, theme: match.value };
       }
     }
   } catch {
-    // Ignore storage or JSON parsing errors and fall back to default
+    // Ignore storage or JSON parsing errors and fall back to Obsidian
   }
-  return { themeName: themeOptions[0].label, theme: themeOptions[0].value };
+  return {
+    themeId: themeOptions[0].id,
+    themeName: themeOptions[0].label,
+    theme: themeOptions[0].value,
+  };
 };
 
-const persistTheme = (name, value) => {
+const persistTheme = (id, value) => {
   try {
-    window.localStorage.setItem(THEME_NAME_STORAGE_KEY, name);
+    window.localStorage.setItem(THEME_NAME_STORAGE_KEY, id);
     window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(value));
   } catch {
     // Ignore storage write errors
@@ -56,33 +56,33 @@ const ThemeContext = createContext();
 export const ThemeContextProvider = ({ children }) => {
   const [initial] = useState(readStoredTheme);
   const [theme, setTheme] = useState(initial.theme);
+  const [themeId, setThemeId] = useState(initial.themeId);
   const [themeName, setThemeName] = useState(initial.themeName);
 
   const setAppTheme = useCallback((selectedOption) => {
     if (selectedOption === 'random') {
-      const randomTheme = {
-        bg: getRandomColor(),
-        main: getRandomColor(),
-        sub: getRandomColor(),
-        text: getRandomColor(),
-        error: '#ca4754',
-      };
+      const randomTheme = generateRandomTheme();
       setTheme(randomTheme);
-      setThemeName('random');
+      setThemeId('random');
+      setThemeName('Random');
       persistTheme('random', randomTheme);
-    } else {
-      const foundOption = themeOptions.find((opt) => opt.label === selectedOption);
-      if (foundOption) {
-        setTheme(foundOption.value);
-        setThemeName(foundOption.label);
-        persistTheme(foundOption.label, foundOption.value);
-      }
+      return;
+    }
+
+    const foundOption = themeOptions.find(
+      (opt) => opt.id === selectedOption || opt.label === selectedOption
+    );
+    if (foundOption) {
+      setTheme(foundOption.value);
+      setThemeId(foundOption.id);
+      setThemeName(foundOption.label);
+      persistTheme(foundOption.id, foundOption.value);
     }
   }, []);
 
   const contextValue = useMemo(
-    () => ({ theme, themeName, setAppTheme }),
-    [theme, themeName, setAppTheme]
+    () => ({ theme, themeId, themeName, setAppTheme }),
+    [theme, themeId, themeName, setAppTheme]
   );
 
   return (

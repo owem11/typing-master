@@ -7,7 +7,7 @@ import {
   LinearScale,
   PointElement,
   LineElement,
-  Title,
+  Filler,
   Tooltip,
   Legend,
 } from 'chart.js';
@@ -17,7 +17,7 @@ ChartJS.register(
   LinearScale,
   PointElement,
   LineElement,
-  Title,
+  Filler,
   Tooltip,
   Legend
 );
@@ -25,84 +25,183 @@ ChartJS.register(
 const Graph = ({ graphData }) => {
   const { theme } = useTheme();
 
-  const data = useMemo(() => ({
-    labels: graphData.map((point) => point.second),
-    datasets: [
-      {
-        data: graphData.map((point) => point.wpm),
-        label: 'WPM',
-        borderColor: theme.main,
-        backgroundColor: theme.main,
-        tension: 0.25,
-      },
-      {
-        data: graphData.map((point) => point.raw),
-        label: 'Raw',
-        borderColor: theme.sub,
-        backgroundColor: theme.sub,
-        borderDash: [4, 4],
-        tension: 0.25,
-      },
-      {
-        data: graphData.map((point) => point.errors),
-        label: 'Errors',
-        borderColor: theme.error,
-        backgroundColor: theme.error,
-        showLine: false,
-        pointRadius: graphData.map((point) => (point.errors > 0 ? 4 : 0)),
-        yAxisID: 'yErrors',
-      },
-    ],
-  }), [graphData, theme]);
+  const data = useMemo(
+    () => ({
+      labels: graphData.map((point) => `${point.second}s`),
+      datasets: [
+        {
+          label: 'Net WPM',
+          data: graphData.map((point) => point.wpm),
+          borderColor: theme.main,
+          backgroundColor: `${theme.main}1c`,
+          borderWidth: 2.25,
+          fill: true,
+          tension: 0.36,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: theme.main,
+          pointHoverBorderColor: theme.bg,
+          pointHoverBorderWidth: 2,
+          order: 2,
+        },
+        {
+          label: 'Raw WPM',
+          data: graphData.map((point) => point.raw),
+          borderColor: theme.muted,
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          borderDash: [4, 4],
+          fill: false,
+          tension: 0.36,
+          pointRadius: 0,
+          pointHoverRadius: 3.5,
+          pointHoverBackgroundColor: theme.muted,
+          order: 3,
+        },
+        {
+          label: 'Errors',
+          data: graphData.map((point) => (point.errors > 0 ? point.errors : null)),
+          borderColor: theme.error,
+          backgroundColor: theme.error,
+          showLine: false,
+          pointStyle: 'circle',
+          pointRadius: 4,
+          pointHoverRadius: 5.5,
+          spanGaps: false,
+          yAxisID: 'yErrors',
+          order: 1,
+        },
+      ],
+    }),
+    [graphData, theme]
+  );
 
-  const options = useMemo(() => ({
-    responsive: true,
-    interaction: {
-      mode: 'index',
-      intersect: false,
-    },
-    plugins: {
-      legend: {
-        labels: {
-          color: theme.text,
+  const options = useMemo(
+    () => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: {
+        duration: 380,
+      },
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
+      plugins: {
+        legend: {
+          display: true,
+          align: 'end',
+          labels: {
+            color: theme.muted,
+            boxWidth: 8,
+            boxHeight: 8,
+            usePointStyle: true,
+            pointStyle: 'circle',
+            padding: 16,
+            font: {
+              family: "'Geist', sans-serif",
+              size: 11.5,
+              weight: '500',
+            },
+            generateLabels: (chart) =>
+              chart.data.datasets.map((dataset, i) => ({
+                text: dataset.label,
+                fillStyle: dataset.borderColor,
+                strokeStyle: dataset.borderColor,
+                lineWidth: 0,
+                hidden: !chart.isDatasetVisible(i),
+                datasetIndex: i,
+                fontColor: theme.muted,
+                pointStyle: 'circle',
+              })),
+          },
+        },
+        tooltip: {
+          backgroundColor: theme.tooltipBg,
+          titleColor: theme.tooltipText,
+          bodyColor: theme.tooltipText,
+          borderColor: theme.borderStrong,
+          borderWidth: 1,
+          padding: 10,
+          cornerRadius: 10,
+          displayColors: true,
+          titleFont: {
+            family: "'Geist Mono', monospace",
+            size: 11.5,
+            weight: '600',
+          },
+          bodyFont: {
+            family: "'Geist Mono', monospace",
+            size: 11.5,
+          },
         },
       },
-    },
-    scales: {
-      x: {
-        ticks: {
-          color: theme.sub,
+      scales: {
+        x: {
+          border: {
+            display: false,
+          },
+          ticks: {
+            color: theme.muted,
+            maxTicksLimit: 10,
+            font: {
+              family: "'Geist Mono', monospace",
+              size: 11,
+            },
+          },
+          grid: {
+            display: false,
+          },
         },
-        grid: {
-          color: `${theme.sub}33`,
+        y: {
+          beginAtZero: true,
+          border: {
+            display: false,
+          },
+          ticks: {
+            color: theme.muted,
+            maxTicksLimit: 5,
+            font: {
+              family: "'Geist Mono', monospace",
+              size: 11,
+            },
+          },
+          grid: {
+            color: theme.isLight ? 'rgba(24, 26, 31, 0.06)' : 'rgba(255, 255, 255, 0.055)',
+          },
+        },
+        yErrors: {
+          position: 'right',
+          beginAtZero: true,
+          suggestedMax: 4,
+          border: {
+            display: false,
+          },
+          ticks: {
+            color: theme.error,
+            precision: 0,
+            maxTicksLimit: 4,
+            font: {
+              family: "'Geist Mono', monospace",
+              size: 10.5,
+            },
+          },
+          grid: {
+            display: false,
+          },
         },
       },
-      y: {
-        beginAtZero: true,
-        ticks: {
-          color: theme.sub,
-        },
-        grid: {
-          color: `${theme.sub}33`,
-        },
-      },
-      yErrors: {
-        position: 'right',
-        beginAtZero: true,
-        ticks: {
-          color: theme.error,
-          precision: 0,
-        },
-        grid: {
-          drawOnChartArea: false,
-        },
-      },
-    },
-  }), [theme]);
+    }),
+    [theme]
+  );
 
   return (
-    <div style={{ width: '100%' }}>
-      <Line data={data} options={options} />
+    <div className="chart-inner">
+      {graphData.length === 0 ? (
+        <div className="chart-empty">No timeline data captured for this run.</div>
+      ) : (
+        <Line data={data} options={options} />
+      )}
     </div>
   );
 };
