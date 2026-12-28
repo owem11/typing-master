@@ -96,3 +96,35 @@ Branch: `redesign-v2` (HEAD `0bc2fb1`)
    - Whether to support `onInput` / mobile virtual keyboards and IME composition text.
    - Whether to add Tab+Enter quick restart and an unfocused/blur overlay prompt.
    - Optional: word-count modes (10/25/50/100 words), punctuation/numbers toggles, and `localStorage` persistence for theme/mode/personal bests.
+
+---
+
+## 4. Phase 1.5 Completion Summary (2026-12-28)
+
+### Dependency Cleanup & Vite Migration
+- **Uninstalled unused/deprecated packages:** `@mui/material`, `@emotion/react`, `@emotion/styled`, `firebase`, `react-toastify`, `web-vitals`, `react-scripts` (`-1,374` packages; `package-lock.json` shrank by ~19,400 lines).
+- **Installed dev dependencies:** `vite` `^8.4.6`, `@vitejs/plugin-react` `^6.4.0` (`0` vulnerabilities, 60 total audited packages).
+- **Config & scripts:** Added `"type": "module"`, created `vite.config.js` (`outDir: 'build'`), replaced CRA scripts with `"dev": "vite"`, `"build": "vite build"`, `"preview": "vite preview"`, and removed CRA `eslintConfig` / `browserslist`.
+- **Entry & public assets:** Moved `public/index.html` → `index.html` (replaced `%PUBLIC_URL%/` with `/`, title `Typing Master`, `<script type="module" src="/src/index.jsx"></script>`), renamed `src/index.js` → `src/index.jsx` and `src/App.js` → `src/App.jsx`, updated `public/manifest.json` to `Typing Master` + `/bingus.png`, and removed unreferenced `public/favicon.ico` and `public/bingus_profile.jpg`.
+- **Note:** `public/logo192.png` and `public/logo512.png` were kept on disk (no longer referenced in `manifest.json`) in case Phase 2 wants PWA icons; safe to delete whenever desired.
+
+### `useTypingEngine` & Upgraded Scoring (`src/hooks/useTypingEngine.js`)
+- **Net WPM:** `(chars in correctly typed words + 1 space per completed correct word + error-free prefix of active word) / 5 * (60 / elapsedSeconds)` with guards for `<= 0` and non-finite values.
+- **Raw WPM:** All typed characters (including incorrect/extra + 1 space per completed word) `/ 5 * (60 / elapsedSeconds)`. Per-second graph records `{ second, wpm, raw, errors }` (cumulative net WPM, momentary per-second raw WPM, errors in that second).
+- **Accuracy:** Keystroke-based `correctKeystrokes / totalKeystrokes * 100`, clamped to `0–100`.
+- **Character breakdown:** `{ correct, incorrect, extra, missed }`, with early Space counting skipped letters as `missed` and up to **8 extra overflow characters** allowed per word (deletable via Backspace).
+- **Consistency:** Coefficient-of-variation mapping `round(clamp(0, 100, (1 - sd/mean) * 100))` over per-second raw WPM samples.
+- **Caret, focus & input compatibility:** Exposes `isFocused` and `isCaretAfterWord` (works for both target end and overflow end); keeps desktop `onKeyDown` primary with `onInput` fallback for mobile virtual keyboards (clearing `handledByKeyDownRef` safely on next tick so desktop Space/Backspace never swallow mobile inputs); supports `Tab` + `Enter` quick restart via window listener without trapping Tab navigation on interactive elements.
+
+### Architecture & Accessibility Baseline
+- Consolidated duplicate `.stats-*` CSS blocks in `src/Styles/global.js` and added minimal functional styles for `.char.extra`, `.char.current-after`, `button.time-mode`, and `.random-theme-btn`.
+- Converted `UpperMenu` modes into semantic `<button type="button">` elements with `aria-pressed` and `.active` class.
+- Moved `Footer` random-theme generation out of `<select>` `onClick` into a dedicated accessible `<button type="button" aria-label="Generate random theme">`.
+- Persisted `testTime` (`TestModeContext`) and `theme` / `themeName` (`ThemeContext`) to `localStorage` with safe validation/fallback parsing and memoized context values.
+- Updated `Stats.jsx` to display `WPM`, `Raw`, `Accuracy`, `Consistency`, `Characters` (`correct/incorrect/extra/missed`), and `Words (Correct / Incorrect)`.
+- Updated `Graph.jsx` to plot `WPM`, `Raw`, and `Errors` (secondary axis) with theme-aware tick, grid, and legend colors.
+
+### Build Verification
+- **Phase 1 (CRA `react-scripts`):** `137.73 kB` gzipped (~12–15s build time)
+- **Phase 1.5 (Vite `8.4.6`):** `build/index.html` `0.65 kB` (`0.37 kB` gzip), `build/assets/index-B2qFaxlt.js` `421.75 kB` (`141.82 kB` gzipped) — **built in `162ms`**, 0 errors, 0 warnings.
+- Delta vs. Phase 1: `+4.09 kB` gzipped (due to upgraded scoring engine, multi-series chart config, extra stats, mobile/IME fallback, and `localStorage` persistence).

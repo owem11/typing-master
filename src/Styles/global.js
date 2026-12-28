@@ -72,11 +72,15 @@ export const GlobalStyles = createGlobalStyle`
   .time-mode {
     cursor: pointer;
     color: var(--sub-color);
+    background: none;
+    border: none;
+    font: inherit;
     transition: color 0.2s ease;
   }
 
-  .time-mode:hover {
-    color: var(--text-color);
+  .time-mode:hover,
+  .time-mode.active {
+    color: var(--main-color);
   }
 
   /* Hidden Input */
@@ -119,9 +123,20 @@ export const GlobalStyles = createGlobalStyle`
     color: var(--error-color);
   }
 
+  .char.extra {
+    color: var(--error-color);
+    opacity: 0.75;
+  }
+
   .char.current {
     color: var(--text-color);
     border-left: 2px solid var(--main-color);
+    animation: blink 1s infinite;
+  }
+
+  .char.current-after {
+    border-right: 2px solid var(--main-color);
+    margin-right: -2px;
     animation: blink 1s infinite;
   }
 
@@ -168,7 +183,14 @@ export const GlobalStyles = createGlobalStyle`
     text-decoration: underline;
   }
 
-  .theme-select {
+  .theme-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theme-select,
+  .random-theme-btn {
     background-color: var(--bg-color);
     color: var(--text-color);
     border: 1px solid var(--sub-color);
@@ -181,59 +203,14 @@ export const GlobalStyles = createGlobalStyle`
     transition: border-color 0.2s ease, background-color 0.25s ease;
   }
 
-  .theme-select:hover, .theme-select:focus {
+  .theme-select:hover,
+  .theme-select:focus,
+  .random-theme-btn:hover,
+  .random-theme-btn:focus {
     border-color: var(--main-color);
   }
 
-/* Set explicit flex alignment and gap */
-.stats-box {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.left-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    width: 30%; /* Limits stats width so graph stays adjacent */
-}
-
-.stat-block {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.subtitle {
-    font-size: 2.2rem;
-    font-weight: bold;
-    color: var(--main-color);
-    line-height: 1;
-}
-
-.title {
-    font-size: 1rem;
-    color: var(--sub-color);
-    margin-top: 4px;
-}
-.stats-wrapper {
-    display: grid;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    width: 100%;
-}
-
-.restart-btn-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 30px;
-}
-
-/* Stats Section */
+  /* Stats Section */
   .stats-wrapper {
     display: flex;
     flex-direction: column;
@@ -260,19 +237,24 @@ export const GlobalStyles = createGlobalStyle`
   .stat-block {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
   }
 
   .title {
     font-size: 1.2rem;
-    color: ${({ theme }) => theme.sub};
+    color: var(--sub-color);
     margin-bottom: 0.2rem;
   }
 
   .subtitle {
     font-size: 2.2rem;
     font-weight: bold;
-    color: ${({ theme }) => theme.main};
+    color: var(--main-color);
     line-height: 1;
+  }
+
+  .stats-chars {
+    font-size: 1.4rem;
   }
 
   .right-stats {

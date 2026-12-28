@@ -8,54 +8,62 @@ const Footer = () => {
     setAppTheme(e.target.value);
   };
 
-  const handleClick = (e) => {
-    // Regenerates new random colors on every click if 'random' is selected
-    if (e.target.value === 'random') {
-      setAppTheme('random');
-    }
+  const handleRandomTheme = () => {
+    setAppTheme('random');
   };
 
   return (
     <div className="footer">
       {/* Left: GitHub Hyperlink */}
       <div className="footer-left">
-        <a 
-          href="https://github.com/owem11/typing-master" 
-          target="_blank" 
+        <a
+          href="https://github.com/owem11/typing-master"
+          target="_blank"
           rel="noopener noreferrer"
           className="github-link"
         >
-           github
+          github
         </a>
       </div>
 
       {/* Center: Author Credit */}
       <div className="footer-center">
-        created by <a 
-          href="https://github.com/owem11" 
-          target="_blank" 
+        created by{' '}
+        <a
+          href="https://github.com/owem11"
+          target="_blank"
           rel="noopener noreferrer"
           className="github-link"
         >
-           @owem11
+          @owem11
         </a>
       </div>
 
-      {/* Right: Theme Selector */}
+      {/* Right: Theme Selector & Random Button */}
       <div className="footer-right">
-        <select 
-          value={themeName} 
-          onChange={handleChange} 
-          onClick={handleClick}
-          className="theme-select"
-        >
-          {themeOptions.map((opt) => (
-            <option key={opt.label} value={opt.label}>
-              {opt.label}
-            </option>
-          ))}
-          <option value="random">random</option>
-        </select>
+        <div className="theme-controls">
+          <select
+            value={themeName === 'random' ? 'random' : themeName}
+            onChange={handleChange}
+            className="theme-select"
+            aria-label="Select theme"
+          >
+            {themeOptions.map((opt) => (
+              <option key={opt.label} value={opt.label}>
+                {opt.label}
+              </option>
+            ))}
+            {themeName === 'random' && <option value="random">random</option>}
+          </select>
+          <button
+            type="button"
+            className="random-theme-btn"
+            onClick={handleRandomTheme}
+            aria-label="Generate random theme"
+          >
+            random
+          </button>
+        </div>
       </div>
     </div>
   );
